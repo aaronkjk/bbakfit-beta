@@ -1,0 +1,3 @@
+/* 만든 파일: tools/build_fonts.py. 직접 고치지 말고 다시 만든다. 라이선스는 fonts/의 OFL 파일. */
+@font-face{font-family:'GymSans';font-style:normal;font-weight:45 930;font-display:swap;src:url(fonts/gymsans.woff2) format('woff2')}
+@font-face{font-family:'GymNum';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/gymnum.woff2) format('woff2')}

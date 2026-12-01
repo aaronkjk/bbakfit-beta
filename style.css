@@ -1,0 +1,901 @@
+/* 운동 앱 최종본 화면 규칙(2판: 깔끔하게 다듬기, DESIGN_COPY.md ②)
+   - 화면마다 주인공 하나. 가장 큰 글자는 하나.
+   - 글자는 7단계만(56·40·28·20·16·14·12), 굵기는 400·600·800 세 개만, 글자 간격은 제목 −0.02em 하나.
+   - 간격은 4px 단위(4·8·12·16·24·32·48).
+   - 선은 두 가지만: 목록 줄 사이 1px, 지금 세트 위 2px. 상자 테두리·점선·왼쪽 막대 없음. 눌러야 하는 칸은 테두리 대신 옅은 채움.
+   - 누르는 것은 네 모양 + 목록 줄: .cta(주황, 화면당 하나) .btn2(옅은 채움) .tl(글자 버튼, 밑줄 없음) .ib(아이콘 44) .row(목록 줄).
+   - 주황은 다음으로 넘어가는 주 버튼과 '내 다음 숫자'에만. 그라데이션, 빛 번짐, 반투명 유리, 이모지 장식 없음.
+   - 색은 모두 :root 변수. 어두운 화면은 설정(휴대폰 따라·밝게·어둡게)에 따라 data-theme로 바꾼다.
+   - 3판(2026-11-18): 광고 카드(.adcard, 광고가 있을 때만), 흔한 실수 줄(.missrow), 4주 챌린지 칸(.cbar), 식단 추천(.bodyin, .macros)을 더하고
+     공유 스티커·원판·식단 두 숫자 모양을 뺐다. 일본어·번체 중국어는 그 언어 글꼴이 먼저 오게 글꼴 순서를 따로 둔다. */
+:root{
+  --bg:#F5F5F3; --card:#FFFFFF; --ink:#141414; --sub:#66665F; --muted:#A3A39C; --rule:#EBEBE6; --soft:#F1F1EC; --soft2:#E4E4DE; --chip:#E4E4DE;
+  --accent:#FF5A1F; --on-accent:#141414; --warn:#9A2A12;
+  --line:rgba(20,20,20,.08);   /* 12판: 카드 가장자리 1px 선 */
+  --fig-top:#1F1F1D; --fig-bottom:#57554F; --fig-skin:#7E776D; --fig-far:#C9C7C1; --fig-line:#FFFFFF;
+  --eq:#C4C4BE; --eq-pad:#A2A29B; --metal:#33383E; --eq-floor:#D8D8D2;
+  --ad:#ECECE7; --veil:rgba(20,20,20,.5); --inter:#2B2C2E;
+  --font-text:"GymSans",-apple-system,"Apple SD Gothic Neo","Hiragino Sans","Hiragino Kaku Gothic ProN","Malgun Gothic","Noto Sans KR","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  --font-num:"GymNum","GymSans",system-ui,sans-serif;
+  --logo:url("media/logo.png");   /* 9.1판(2026-11-23): 빡핏 엠블럼(바깥 검정만 오려 낸 스티커, brand/bbakfit/final). 밝게·어둡게 같은 그림 */
+  --wordmark:url("media/logo-word-ink.png");   /* 14판: BBAKFIT 글자. 밝은 화면은 짙은 글자, 어두운 화면은 흰 글자(검은 테두리) */
+  --pr-disc:#F4F1EA;   /* 8판: PR 축하의 원판 불씨 뒤 크림 원(검은 고무 몸이 어두운 바탕에 묻히지 않게, brand/mascot/v8 README). 밝게·어둡게 같음 */
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --gutter-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0C10; --card:#16181F; --ink:#F7F8FA; --sub:#8E95A5; --muted:#5D6373; --rule:rgba(255,255,255,.08); --soft:#20232D; --soft2:#2B2F3B; --chip:#20232D; --line:rgba(255,255,255,.08);
+    --accent:#FF5A1F; --on-accent:#0B0C10; --warn:#FF8F70;
+    --fig-top:#ECEBE6; --fig-bottom:#B4B2AC; --fig-skin:#928B81; --fig-far:#4A4844; --fig-line:#121212;
+    --eq:#4F4F4B; --eq-pad:#6E6E69; --metal:#CBD0D5; --eq-floor:#3A3A37;
+    --ad:#16181F; --veil:rgba(0,0,0,.6); --inter:#0B0C10;
+    --wordmark:url("media/logo-word.png");
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B0C10; --card:#16181F; --ink:#F7F8FA; --sub:#8E95A5; --muted:#5D6373; --rule:rgba(255,255,255,.08); --soft:#20232D; --soft2:#2B2F3B; --chip:#20232D; --line:rgba(255,255,255,.08);
+  --accent:#FF5A1F; --on-accent:#0B0C10; --warn:#FF8F70;
+  --fig-top:#ECEBE6; --fig-bottom:#B4B2AC; --fig-skin:#928B81; --fig-far:#4A4844; --fig-line:#121212;
+  --eq:#4F4F4B; --eq-pad:#6E6E69; --metal:#CBD0D5; --eq-floor:#3A3A37;
+  --ad:#16181F; --veil:rgba(0,0,0,.6); --inter:#0B0C10;
+  --wordmark:url("media/logo-word.png");
+  color-scheme:dark;
+}
+*{ box-sizing:border-box; }
+html{ overflow-x:hidden; background:var(--bg); -webkit-text-size-adjust:100%; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-text); font-size:16px; font-weight:400; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word; -webkit-tap-highlight-color:transparent; }
+html[lang="ja"] body, html[lang="en"] body, html[lang="zh-TW"] body{ word-break:normal; }
+html[lang="ja"] h1, html[lang="ja"] h2, html[lang="ja"] .title, html[lang="ja"] .ttl{ word-break:auto-phrase; }
+html[lang="ja"] body, html[lang="zh-TW"] body{ line-break:strict; }
+/* 한자·가나는 앱 글꼴(GymSans)에 없어서 폰 글꼴로 나온다. 한국어 글꼴이 먼저 잡혀 한국식 한자 모양이 되지 않게 언어마다 순서를 바꾼다 */
+html[lang="ja"]{ --font-text:"GymSans","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",-apple-system,system-ui,sans-serif; }
+html[lang="zh-TW"]{ --font-text:"GymSans","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",-apple-system,system-ui,sans-serif; }
+body.locked{ overflow:hidden; }
+p,h1,h2,h3,ul,ol{ margin:0; }
+h1,h2,h3{ font-weight:800; }
+ul,ol{ padding:0; list-style:none; }
+b, strong{ font-weight:600; }
+button, input, textarea, select{ font:inherit; color:inherit; letter-spacing:0; }
+button{ cursor:pointer; border:0; background:none; padding:0; }
+button:disabled{ cursor:default; }
+a{ color:inherit; }
+[hidden]{ display:none !important; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.num{ font-family:var(--font-num); font-weight:800; font-variant-numeric:tabular-nums; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* 글자 7단계 */
+.t56{ font-size:56px; line-height:1; }
+.t40{ font-size:40px; line-height:1; }
+.t28, .title{ font-size:28px; line-height:1.25; font-weight:800; letter-spacing:-0.02em; }
+.t20, .sec{ font-size:20px; line-height:1.3; font-weight:800; }
+.t16{ font-size:16px; line-height:1.5; }
+.t14, .sub{ font-size:14px; line-height:1.45; }
+.sub{ color:var(--sub); }
+.lab{ font-size:14px; line-height:1.45; font-weight:600; color:var(--sub); }
+.t12{ font-size:12px; line-height:1.4; font-weight:600; }
+.w6{ font-weight:600; }
+.acc{ color:var(--accent); }
+.warnc{ color:var(--warn); }
+
+/* 10판(2026-11-23 대표님 "흰 바탕에 얇은 회색 선만 있어서 영역이 뭉개져 보임"): 연한 회색 바탕 위에 섹션마다 흰 둥근 카드.
+   카드 = 바탕 --card, 모서리 16px(rounded-2xl), 안쪽 여백 20·18px, 카드 사이 12px. 카드 안 목록은 지금처럼 줄 사이 1px */
+.card{ background:var(--card); border-radius:16px; padding:20px 16px; margin:12px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px)); min-width:0; }
+.card > :first-child{ margin-top:0; }
+.card .list.top > div:first-child, .card .list.top > li:first-child{ border-top-color:var(--rule); }
+.card .row:last-child{ padding-bottom:4px; }
+@media (max-width:359px){ .card{ padding:16px 12px; margin-left:8px; margin-right:8px; } }
+/* 카드로 나누지 않은 화면(설정·진행 단계·식단·근거 등)은 본문 전체를 카드 한 장으로 */
+#app > main.pad{ background:var(--card); border-radius:16px; margin:4px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px)); padding:8px 16px 24px; }
+@media (max-width:359px){ #app > main.pad{ margin-left:8px; margin-right:8px; padding-left:12px; padding-right:12px; } }
+.note{ background:var(--soft); border-radius:12px; padding:12px 16px; }
+
+/* 넓은 화면에서는 가운데 폰 폭 */
+#app{ max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
+@media (min-width:560px){ #app{ border-left:1px solid var(--rule); border-right:1px solid var(--rule); } }
+.pad{ padding-left:var(--gutter); padding-right:var(--gutter-r); }
+.gap8{ margin-top:8px; } .gap16{ margin-top:16px; } .gap24{ margin-top:24px; } .gap32{ margin-top:32px; } .gap4{ margin-top:4px; }
+
+/* 누르는 것 */
+.cta{ display:flex; align-items:center; justify-content:center; width:100%; min-height:64px; border-radius:10px; background:var(--accent); color:var(--on-accent); font-size:20px; font-weight:800; line-height:1.3; padding:4px 16px; text-align:center; }
+.cta.m{ min-height:56px; }
+.cta:active{ transform:translateY(2px); }
+.cta:disabled{ background:var(--soft); color:var(--sub); transform:none; }
+.btn2{ display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:4px 16px; border-radius:10px; background:var(--soft); color:var(--ink); font-size:16px; font-weight:600; line-height:1.3; text-align:center; }
+.btn2[aria-checked="true"], .btn2[aria-pressed="true"]{ background:var(--ink); color:var(--bg); }
+.btn2:disabled{ color:var(--muted); }
+.btn2.full{ display:flex; width:100%; }
+.btn2.big{ min-height:56px; }
+.tl{ display:inline-flex; align-items:center; min-height:44px; min-width:44px; color:var(--ink); font-size:16px; font-weight:600; line-height:1.3; text-align:left; }
+.tl.s{ font-size:14px; }
+.tl.mut{ color:var(--sub); }
+.tl.warn{ color:var(--warn); }
+.tl:disabled{ color:var(--muted); }
+.ib{ width:44px; height:44px; flex-shrink:0; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; color:var(--ink); }
+.ib svg{ display:block; }
+.row{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; padding:8px 0; text-align:left; color:var(--ink); }
+a.row{ text-decoration:none; }   /* 설정 '개인정보처리방침'(바깥 주소) */
+.row .rl{ min-width:0; }
+.row .rl b{ display:block; font-weight:600; }
+.row .rl span{ display:block; font-size:14px; color:var(--sub); }
+.row .rv{ flex-shrink:0; display:inline-flex; align-items:center; gap:8px; color:var(--sub); font-size:14px; }
+.btns{ display:flex; flex-wrap:wrap; gap:0 24px; }
+.seg{ display:flex; gap:8px; margin-top:8px; }
+.seg > .btn2{ flex:1; min-width:0; padding:4px 8px; }
+
+/* 목록: 줄 사이 1px 하나 */
+.list > li + li, .list > div + div{ border-top:1px solid var(--rule); }
+.list.top > li:first-child, .list.top > div:first-child{ border-top:1px solid var(--rule); }
+
+/* 머리줄 */
+.bar{ display:flex; align-items:center; gap:4px; min-height:56px; padding:calc(4px + env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px)); }
+.bar .ttl{ flex:1; min-width:0; font-size:16px; font-weight:600; }
+.bar .end{ display:flex; align-items:center; gap:4px; margin-left:auto; }
+.bar .tl{ padding:0 8px; }
+.topbar{ display:flex; align-items:center; gap:8px; min-height:56px; padding-top:calc(4px + env(safe-area-inset-top,0px)); }
+.wkno{ font-size:16px; font-weight:600; flex-shrink:0; }
+.wstrip{ flex:1; min-width:0; display:flex; gap:2px; align-items:center; }
+.wstrip i{ flex:1; height:8px; background:var(--soft2); }
+.wstrip i.ok{ background:var(--ink); }
+.wstrip i.some{ background:var(--sub); }
+.wstrip i.cur{ height:16px; background:var(--muted); }
+.wstrip i.cur.ok, .wstrip i.cur.some{ background:var(--ink); }
+.topbar .tl{ padding:0 4px; }
+
+/* 아래 고정 주 버튼 */
+.dock{ position:fixed; left:0; right:0; bottom:0; z-index:15; background:var(--bg); padding:8px var(--gutter-r) calc(16px + env(safe-area-inset-bottom,0px)) var(--gutter); border-top:1px solid var(--rule); }
+.dock > *{ max-width:448px; margin-left:auto; margin-right:auto; }
+.dock-in{ display:flex; gap:8px; }
+.dock-in .cta{ flex:1.4; }
+.dock-in .btn2{ flex:1; min-height:64px; }
+.dock .lab{ margin-bottom:8px; }
+/* 7판: 넓은 화면(560px 이상)에서 아래 고정 줄이 화면 폭 전체를 바탕색으로 덮어 앱 좌우 선이 그 위에서 끊겨 보였다
+   (대표님 "하단에 좌측 우측 라인 잘려서 박스만"). 고정 줄도 앱과 같은 480px 가운데에 두고 같은 좌우 선을 이어 그린다 */
+@media (min-width:560px){ .dock{ left:calc(50% - 240px); right:auto; width:480px; border-left:1px solid var(--rule); border-right:1px solid var(--rule); } }
+
+/* 처음 설정(10판: 로고는 작게 왼쪽 위, 질문 넷은 카드 하나, '이렇게 시작해요' 두 줄 — 390×844에서 스크롤 없이 한 화면) */
+.onb-top{ display:flex; justify-content:flex-end; align-items:center; gap:4px; padding-top:env(safe-area-inset-top,0px); min-height:56px; }
+.onb-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-top:calc(12px + env(safe-area-inset-top,0px)); }
+.onb-tools{ display:flex; align-items:center; gap:2px; }
+.onb-lead{ margin-top:8px; }
+.onbq{ padding-top:16px; padding-bottom:8px; }
+.onbq .q{ font-size:16px; line-height:1.35; font-weight:800; margin-top:12px; }   /* 12판: 주 단추 64px에서도 처음 설정이 한 화면(390×844, 네 언어·목표 넷) */
+.onbq .q:first-child{ margin-top:0; }
+.onbq .q .qn{ font-size:12px; font-weight:600; color:var(--sub); white-space:nowrap; }
+.onbq .seg{ margin-top:8px; }
+.onbq .seg > .btn2{ min-height:40px; }   /* 13판: 질문이 다섯(기구 더함)이라 한 화면에 들어가게 40px */
+.onbq .seg.g2{ gap:8px; }
+.eqrow{ margin-top:12px; }
+.eqrow .row{ min-height:48px; padding:4px 0; }
+.eqrow .rl b{ font-weight:600; }
+.plan{ padding-top:12px; padding-bottom:12px; }
+/* 맨 위 로고. 9.1판: 빡핏 엠블럼 720×584(brand/bbakfit/final/build_final.py가 만든 media/logo.png) */
+.brand{ margin:0; line-height:0; }
+.logo{ display:block; width:112px; aspect-ratio:720/584; background:var(--logo) left center/contain no-repeat; }   /* 10판: 처음 설정을 한 화면에 넣으려고 112px */
+.seg.g2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+
+/* 첫 화면 */
+.today li{ display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:8px; align-items:baseline; padding:12px 0; }
+.today .no{ font-size:14px; font-weight:600; color:var(--sub); }
+.today .nm{ font-weight:600; min-width:0; }
+.today .kg{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+.today .kg.find{ font-family:var(--font-text); font-size:14px; color:var(--sub); }
+.chead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-8px -8px 0 0; }
+.chead .ib{ color:var(--sub); }
+.rt .hint{ color:var(--muted); }
+.donel{ margin-top:16px; padding-top:12px; border-top:1px solid var(--rule); }
+.today .tno{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:14px; background:var(--soft); font-size:12px; font-weight:800; color:var(--sub); }
+.today .tno.half{ background:var(--soft2); color:var(--ink); }
+.today .tno.ok{ background:var(--ink); color:var(--card); }
+.today .tno svg{ width:16px; height:16px; }
+.today .trow.dn .nm{ color:var(--sub); }
+.today .trow > svg{ color:var(--muted); }
+.upl .rl b{ color:var(--ink); font-weight:800; }   /* 12판: 주황은 주 단추·고른 칩·완료 체크·휴식 타이머만 */
+.week .wrow{ display:flex; align-items:center; gap:16px; margin-top:4px; }
+.week .wn{ white-space:nowrap; font-size:16px; font-weight:600; }
+.week .wn b{ font-size:28px; line-height:1.2; }
+.wbar{ flex:1; display:flex; gap:4px; align-items:center; position:relative; }
+.wbar i{ flex:1; height:10px; border-radius:5px; background:var(--soft2); }
+.wbar i.on{ background:var(--ink); }
+.wbar .tick{ flex:0 0 2px; width:2px; height:16px; background:var(--ink); }
+.ret{ padding-top:8px; }
+.ladder li{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; }
+.lrow{ width:100%; display:grid; grid-template-columns:minmax(0,1fr) 72px; gap:4px 12px; align-items:center; min-height:56px; padding:8px 0; text-align:left; color:var(--ink); }
+.lrow .ln{ min-width:0; }
+.lrow .ln b{ display:block; font-weight:600; }
+.lrow .ln span{ display:block; font-size:14px; font-weight:600; color:var(--sub); }
+.lrow .ln span em{ font-style:normal; color:var(--ink); }
+.lbar{ display:flex; gap:4px; width:72px; }
+.lbar i{ flex:0 0 21px; height:8px; background:var(--soft2); }
+.lbar i.on{ background:var(--ink); }
+.lbar i.past{ background:var(--sub); }
+/* 14판 막대(회의 합의 10번): 지금 칸 오렌지 + 아래 낱말, 지난 칸 회색 테두리, 안 간 칸 옅은 회색. 주황 3곳 점검에서 뺌(tests/checks.js) */
+.lrow{ grid-template-columns:minmax(0,1fr) 92px; }
+.lbar{ display:grid; grid-template-columns:repeat(3,28px); column-gap:4px; row-gap:4px; align-items:center; width:92px; }
+.lbar i{ display:block; height:8px; border-radius:4px; background:var(--soft2); grid-row:1; }
+.lbar i.past{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--muted); }
+.lbar i.on{ background:var(--accent); }
+.lbar .cw{ grid-row:2; justify-self:center; white-space:nowrap; font-size:12px; font-weight:600; color:var(--ink); line-height:1.2; }
+.promo .lbar{ width:auto; }
+.lbar i.arrive{ animation:arrive .4s ease-out both; }
+@keyframes arrive{ from{ background:var(--soft2); } to{ background:var(--accent); } }   /* 14판: 지금 칸은 오렌지(기록 탭과 같게) */
+.diet .dl{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; }
+
+/* 운동 끝(첫 화면 맨 위) */
+.done .big{ margin-top:12px; }
+/* 14.2판: 총 볼륨 대신 '총 N세트 · 동작 N개'. 숫자만 56px, '12세트'처럼 숫자와 단위는 안 떨어지고 ' · ' 앞뒤에서만 줄바꿈 */
+.dbig{ line-height:1.2; }
+.dbig .nw, .lenl .nw{ white-space:nowrap; }   /* .lenl: 설정·'…' 메뉴의 짧게·보통 기준 두 줄(숫자와 단위가 안 갈라지게) */
+.dietc .row{ padding-top:4px; }
+.chg li{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 0; }
+.chg .nm{ font-weight:600; }
+.chg .v{ font-family:var(--font-num); font-weight:800; white-space:nowrap; text-align:right; }
+.chg .why{ font-size:14px; color:var(--sub); }
+.chg .tag{ font-size:14px; font-weight:600; text-align:right; white-space:nowrap; }
+
+/* 자세 그림 */
+.figbox{ margin-top:16px; }
+.fig{ display:block; width:100%; height:176px; margin:0 auto; }
+.fig .fr{ display:none; }
+.fig .fr.on{ display:inline; }
+.fig.still{ height:auto; max-height:200px; }
+.fig.safe{ height:220px; max-height:none; }
+.capnow{ text-align:center; margin-top:4px; }
+/* 7판: 그림을 누르면 멈춤/다시 움직임. 단추 모양은 없고 오른쪽 위에 작은 멈춤·재생 표시 */
+.ib.figtap{ display:block; position:relative; width:100%; height:auto; border-radius:10px; }
+.figtap .figst{ position:absolute; right:0; top:0; width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:var(--sub); }
+/* 7판: 사용법(맞추기·준비 → 하기 → 주의) */
+.use dl{ margin:4px 0 0; }
+.use dl > div{ display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px; padding:4px 0; font-size:14px; line-height:1.45; }
+.use dt{ font-weight:600; color:var(--sub); }
+.use dd{ margin:0; min-width:0; }
+html[lang="en"] .use dl > div{ grid-template-columns:64px minmax(0,1fr); }
+.plate-kg{ font-family:var(--font-num); font-size:12px; font-weight:800; fill:var(--ink); }
+.plates{ display:block; width:100%; max-width:300px; margin:8px auto 0; }
+
+/* 운동 중(10판: 머리 + 그림 카드 + 세트 표 카드, 아래 고정 휴식 타이머) */
+.mvhead{ padding-top:4px; }
+.mvsub{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.mvsub .sub{ flex:1 1 180px; min-width:0; }
+.mvsub .tl{ min-height:40px; color:var(--sub); }
+.figc{ padding-top:12px; padding-bottom:8px; }
+.figc .figbox{ margin-top:0; }
+.figc .fig{ height:150px; }
+@media (max-height:700px){ .figc .fig{ height:112px; } }
+@media (max-height:600px){ .figc .fig{ height:96px; } }
+.tipsbtn{ gap:4px; color:var(--sub); min-height:40px; }
+.chev{ display:inline-flex; overflow:hidden; flex-shrink:0; }   /* 14.3판(3차 점검): 화살표는 안쪽 그림만 돌림 — 도는 동안 비스듬한 그림이 단추 넓이에 잡혀 '글자 넘침'으로 재지던 것 막음 */
+.chev svg{ transition:transform .15s; }
+.chev.up svg{ transform:rotate(180deg); }
+.setc{ padding-top:12px; padding-bottom:16px; }
+.stbl{ margin:0 -8px; }
+.sth, .srow{ display:grid; grid-template-columns:minmax(40px,auto) minmax(0,1fr) 64px 44px 44px; align-items:center; gap:4px; padding:0 8px; }
+.sth{ font-size:12px; font-weight:600; color:var(--sub); padding-bottom:4px; }
+.sth > span:nth-child(3), .sth > span:nth-child(4){ text-align:center; }
+.sth > span:nth-child(2){ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.srow{ min-height:52px; border-radius:12px; }
+.srow + .srow{ margin-top:2px; }
+.srow.on{ background:var(--soft); }
+.srow .sn{ font-family:var(--font-num); font-weight:800; font-size:16px; white-space:nowrap; }
+.srow .sp{ font-size:14px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.srow .cw, .srow .cr{ font-size:20px; text-align:center; white-space:nowrap; }
+.srow .cw .dec{ font-size:14px; }
+.stp .bwtx{ display:block; font-size:20px; font-weight:800; line-height:1.15; white-space:normal; word-break:keep-all; text-align:center; }   /* 14.1판: 맨몸 동작 무게 칸(큰 숫자 자리)도 짧은 글·두 줄 */
+.srow .cw.txt{ font-size:12px; font-weight:800; line-height:1.15; white-space:normal; overflow-wrap:normal; word-break:keep-all; min-width:0; }   /* 14.1판: 맨몸 동작 무게 칸 글자(두 낱말이면 두 줄) */
+.srow.done .cw, .srow.done .cr, .srow.done .sn{ color:var(--sub); }
+.sc{ display:flex; justify-content:flex-end; }
+.chk{ display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:20px; box-shadow:inset 0 0 0 2px var(--soft2); color:transparent; flex-shrink:0; }
+.ib.chk{ width:44px; height:44px; border-radius:22px; }
+.chk svg{ width:22px; height:22px; }
+.chk.go{ box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent); background:var(--card); }
+.chk.go:active{ transform:translateY(1px); }
+.chk.on{ box-shadow:none; background:var(--ink); color:var(--card); }
+.chk.off{ box-shadow:inset 0 0 0 2px var(--soft2); opacity:.7; }
+button.chk{ cursor:pointer; }
+.ask{ margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.nextw b{ font-family:var(--font-num); font-weight:800; }
+/* 아래 고정 휴식 타이머(세트를 체크하면 바로) */
+.restbar{ background:var(--card); border-radius:14px; padding:8px 12px 0; margin-bottom:8px; box-shadow:0 1px 0 var(--rule), 0 -1px 0 var(--rule); overflow:hidden; }
+.rbrow{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.rbt{ display:flex; align-items:baseline; gap:8px; }
+.rbt .lab{ margin:0; }
+.rbt b{ font-size:28px; line-height:1.1; }
+.restbar.over .rbt b{ color:var(--accent); }
+.rbb{ display:flex; gap:8px; }
+.rbb .btn2{ min-height:40px; padding:4px 12px; font-size:14px; }
+.restbar .pbar{ margin:8px -12px 0; height:4px; border-radius:0; }
+.restbar .pbar i{ height:4px; background:var(--ink); }
+#app[data-screen="work"], #app:has(.dock.resting){ padding-bottom:calc(212px + env(safe-area-inset-bottom,0px)); }
+@media (max-width:359px){ .restbar:not(.over) .rbt .lab{ display:none; } .rbb{ gap:4px; } .rbb .btn2{ padding:4px 8px; } }
+/* 끝낸 세트: 무게·횟수 칸을 눌러 고침(두 칸을 한 단추로) */
+.cedit{ grid-column:3 / 5; display:grid; grid-template-columns:64px 44px; gap:4px; align-items:center; min-height:44px; padding:0; border-radius:10px; }
+.cedit:active{ background:var(--soft); }
+/* 찾기 세트 줄: 체크 단추가 아니라 아래 여유 단추로 끝난다는 표시 */
+.chk.wait{ box-shadow:none; color:var(--muted); }
+.chk.wait svg{ width:16px; height:16px; }
+/* 여유 단추: 숫자 + 작은 설명 두 줄 */
+.rir .btn2{ flex-direction:column; gap:0; line-height:1.15; padding:4px 2px; }
+.rir .btn2 small{ font-size:12px; font-weight:600; opacity:.75; }
+.nextday{ padding-top:16px; border-top:1px solid var(--rule); }   /* 휴식 타이머 + 주 버튼 높이 + 광고 카드와 32px 넘게 */
+.nmw{ display:inline-block; max-width:100%; }   /* 14.2판: '다음 루틴' 동작 이름은 이름 안에서 안 꺾임(쉼표 자리에서만) */
+.dots{ display:inline-flex; gap:4px; margin-left:8px; vertical-align:middle; }
+.dots i{ width:6px; height:6px; border-radius:3px; background:var(--soft2); }
+.dots i.on{ background:var(--ink); }
+.dots i.done{ background:var(--sub); }
+.pos{ display:inline-flex; align-items:center; min-height:44px; font-size:16px; font-weight:600; color:var(--ink); padding:0 8px; }
+.mvacts{ display:flex; flex-wrap:wrap; align-items:center; gap:0 24px; margin-top:4px; }
+.note1{ font-size:14px; font-weight:600; margin-top:8px; }
+.donesets li{ display:grid; grid-template-columns:48px 64px minmax(0,1fr) auto; gap:8px; align-items:center; min-height:44px; font-size:14px; color:var(--sub); }
+.donesets li .w{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+.curset{ margin-top:12px; padding-top:12px; border-top:1px solid var(--rule); }
+.curset.locked{ opacity:.4; }
+.steppers{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; margin-top:8px; }   /* 8판: 무게 칸을 조금 넓게(999.9까지 한 줄, 횟수는 두 자리) */
+.stp .row2{ display:flex; align-items:center; justify-content:space-between; gap:4px; margin-top:4px; }
+.stp .btn2{ width:44px; min-height:48px; padding:0; font-size:20px; font-weight:400; flex-shrink:0; }
+.btn2.hold{ touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.stp .val{ min-width:0; display:flex; flex-direction:column; align-items:center; text-align:center; white-space:nowrap; }
+.stp .kgtap{ min-width:56px; padding:0 2px; border-radius:10px; }   /* 8판: 무게 숫자를 누르면 직접 입력. 한 자리 무게(8kg)도 누르기 쉽게 폭 56px 이상 */
+.stp .kgtap:active{ background:var(--soft); }
+.stp .btn2{ background:var(--soft); }
+.num .dec{ font-size:28px; }
+#sheet .inrow, .sheet-ghost .inrow{ gap:12px; }   /* 8판 무게 직접 입력: 입력칸 테두리와 단위 글자 사이 */   /* 8판: 무게 소수 부분(55.5의 .5)은 한 단계 작게 */
+.stp .val small{ font-size:14px; font-weight:600; line-height:1.2; margin-top:4px; }   /* 단위(kg, 회)는 숫자 아래: 좁은 폰에서 + 버튼과 겹치지 않게(3판) */
+@media (max-width:359px){ .steppers{ grid-template-columns:minmax(0,1fr); gap:8px; } }   /* 320 폭 폰은 무게와 횟수를 위아래로 */
+@media (min-width:360px) and (max-width:420px){ .stp .btn2{ width:42px; } .stp .row2{ gap:2px; } .stp .btn2{ width:40px; } .steppers{ gap:8px; } }   /* 10판: 카드 안이라 폭이 줄어 횟수 칸('10回')이 넘치지 않게 */   /* 9판: 360~420 폭에서 횟수가 두 자리('10회')면 3px 넘치던 것 — 버튼 42px(40px 이상 유지)·틈 2px로 자리 8px 더 */
+.rest{ margin-top:24px; }
+.rest .rhead{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+.rest.over .rt{ color:var(--accent); }
+.pbar{ height:4px; background:var(--soft2); margin-top:12px; }
+.pbar i{ display:block; height:4px; background:var(--ink); width:0; }
+.rir{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.rir .btn2{ padding:4px 4px; }
+.rir.big .btn2{ min-height:56px; }
+/* 광고 카드: 광고가 실제로 있을 때만 쉬는 시간 타이머 아래에 1장. 버튼과 32px 넘게 떨어뜨리고 '광고' 표시. 움직이지 않음, 소리 없음, 크기 고정 */
+.adcard{ margin-top:32px; background:var(--soft); border-radius:10px; padding:12px 16px 16px; }
+.adin{ display:flex; gap:12px; align-items:center; margin-top:8px; }
+.adimg{ flex:0 0 56px; width:56px; height:56px; border-radius:10px; background:var(--soft2); }
+.adtx{ min-width:0; }
+/* 흔한 실수 한 줄(그림 아래) */
+.missrow .rl b{ font-weight:600; }
+/* 4주 챌린지 칸 */
+.cbar{ display:inline-flex; gap:4px; }
+.cbar i{ width:12px; height:8px; background:var(--soft2); }
+.cbar i.on{ background:var(--ink); }
+.chalbig{ display:flex; align-items:center; gap:16px; }
+.cbar.long i{ width:8px; }
+/* 4판: 챌린지 완료 카드와 배지(과하지 않게: 선 그림 하나 + 두 줄) */
+.chalcard{ display:flex; align-items:center; gap:12px; background:var(--soft); border-radius:12px; padding:12px 16px; }
+.chalcard .badge{ flex-shrink:0; color:var(--ink); }
+.chalcard .cc{ min-width:0; }
+/* 4판: 헬스장 기구 칩(켜짐 = 있음) */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.btn2.chip{ min-height:40px; padding:4px 12px; font-size:14px; gap:4px; }
+.btn2.chip[aria-pressed="true"]{ background:var(--soft2); color:var(--ink); }   /* 있음: 옅은 칸 + 체크(검게 칠하지 않아 가볍게) */
+.btn2.chip[aria-pressed="false"]{ background:var(--soft); color:var(--muted); }
+.btn2.chip svg{ width:14px; height:14px; flex-shrink:0; }
+/* 오늘 운동 줄(10판: 누르면 그 운동으로 바로) */
+.today li{ display:block; padding:0; }
+.today .trow{ display:grid; grid-template-columns:28px minmax(0,1fr) auto 16px; gap:8px; align-items:center; min-height:60px; padding:12px 0; }
+.today .trow .nm small{ display:block; font-size:14px; font-weight:400; color:var(--sub); }
+/* 4판: 맨 위 '진행 단계' 작은 막대 */
+.stepbtn{ gap:8px; white-space:nowrap; flex-shrink:0; }
+@media (max-width:359px){ .topbar{ gap:2px; } .topbar .tl{ padding:0 2px; } }   /* 320 폭: 단계 · 근거 · 기록 · 설정이 한 줄에 들어가게 */
+.smini{ display:inline-flex; align-items:center; gap:2px; }
+.smini i{ width:3px; height:8px; background:var(--soft2); }
+.smini i.on{ background:var(--ink); }
+.smini b{ width:2px; }
+.howline{ color:var(--sub); padding:16px 0 0; }
+.chalbig .cbar i{ width:32px; height:12px; }
+.safety .fig{ margin-top:8px; }
+.dock .rir{ margin-top:0; }
+
+/* 시트 안 */
+.mist1{ display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px; align-items:center; margin-top:8px; }
+.alts .row .fig.still{ width:72px; max-height:72px; margin:0; flex-shrink:0; }
+.alts .row{ justify-content:flex-start; }
+.vid{ margin-top:8px; aspect-ratio:5/4; background:#F3F3F0; border-radius:10px; overflow:hidden; }
+.vid video{ display:block; width:100%; height:100%; object-fit:contain; }
+
+/* 6판: 오운완 공유. 미리 보기는 저장 PNG(1080×1920)를 그린 캔버스를 그대로 줄여 보여 준다.
+   폭은 화면 높이에서 머리줄·사진 단추·아래 단추를 뺀 만큼(사진 단추까지 한 화면에), 좁은 폰은 폭에 맞춤 */
+.shprev{ display:flex; justify-content:center; margin-top:8px; }
+.shcv{ display:block; width:max(160px, min(100%, calc((100vh - 232px) * 9 / 16))); width:max(160px, min(100%, calc((100svh - 232px) * 9 / 16))); height:auto; aspect-ratio:9/16; border-radius:10px; background:#161616; }
+.shbtns{ display:flex; gap:8px; margin-top:8px; }
+.shbtns .btn2{ flex:1 1 0; min-width:0; }
+.shbtns .ib{ width:48px; height:48px; background:var(--soft); }   /* 사진 빼기(사진이 있을 때만) */
+/* 보내기 단추 글자가 낱말 중간에서 끊기지 않게: 번체 중국어는 띄어 쓴 곳에서만, 일본어는 구절 단위로(지원하는 브라우저) */
+/* 오운완 공유 아래 단추: 보내기 글자가 한 줄에 들어가게 저장 단추는 글자만큼만(2026-11-22) */
+.dock-in.shdock .cta{ flex:1 1 auto; min-width:0; font-size:18px; }
+.dock-in.shdock .btn2{ flex:0 0 auto; padding:4px 20px; }
+html[lang="zh-TW"] .dock-in .cta, html[lang="zh-TW"] .dock-in .btn2{ word-break:keep-all; }
+html[lang="ja"] .dock-in .cta, html[lang="ja"] .dock-in .btn2{ word-break:auto-phrase; }
+img.shout{ display:block; width:min(100%, 240px); height:auto; margin:8px auto 0; border-radius:10px; }
+
+/* 전면 광고 자리 */
+.interstitial{ position:fixed; inset:0; z-index:50; background:var(--inter); color:#FFFFFF; display:flex; flex-direction:column; padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px)); }
+.interstitial .lab{ color:#C9C9C4; }
+.ad-in{ flex:1; display:flex; align-items:center; justify-content:center; }
+.adclose{ align-self:center; min-height:48px; min-width:200px; border-radius:10px; background:rgba(255,255,255,.14); color:#FFFFFF; font-size:16px; font-weight:600; padding:0 16px; }
+.adclose:disabled{ opacity:.55; }
+
+
+/* 기록 */
+.wchart{ display:block; width:100%; height:auto; margin-top:8px; }
+.wchart .on{ fill:var(--ink); }
+.wchart .ret{ fill:var(--sub); }
+.wchart .succ{ stroke:var(--sub); stroke-width:1; stroke-dasharray:4 3; }
+.wchart .fut{ stroke:var(--soft2); stroke-width:2; }
+.wchart .wn{ font-family:var(--font-num); font-size:12px; font-weight:600; fill:var(--sub); }
+.wchart .wn.cur{ fill:var(--ink); font-weight:800; }
+.legend{ display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--sub); margin-top:8px; }
+.legend i{ display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:4px; background:var(--ink); }
+.legend i.rt{ background:var(--sub); }
+.mrow .rv{ color:var(--ink); }
+.spark{ width:72px; height:28px; overflow:visible; }
+.spark path{ fill:none; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
+.spark circle{ fill:var(--ink); }
+.zlog li{ display:grid; grid-template-columns:88px minmax(0,1fr); gap:12px; padding:12px 0; font-size:14px; }
+.zlog b{ font-weight:600; }
+.lchart{ display:block; width:100%; height:auto; margin-top:8px; overflow:visible; touch-action:pan-y; }
+.lchart .grid{ stroke:var(--rule); stroke-width:1; }
+.lchart .ax{ font-family:var(--font-num); font-size:12px; font-weight:600; fill:var(--sub); }
+.lchart .ln{ fill:none; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
+.lchart .dot{ fill:var(--bg); stroke:var(--ink); stroke-width:2; }
+.lchart .dot.end{ fill:var(--ink); }
+.lchart .lab2{ font-family:var(--font-num); font-size:12px; font-weight:800; fill:var(--ink); }
+.lchart .lab2.sub2{ fill:var(--sub); font-weight:600; }
+.lchart .cross{ stroke:var(--sub); stroke-width:1; stroke-dasharray:3 3; }
+.tip{ font-size:14px; font-weight:600; min-height:20px; margin-top:4px; }
+table.logt{ width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+.logt th, .logt td{ text-align:left; padding:8px 8px 8px 0; }
+.logt tbody tr{ border-top:1px solid var(--rule); }
+.logt thead th{ font-weight:600; color:var(--sub); }
+
+/* 설정·근거 */
+.set .sec{ margin-top:32px; }
+.sw{ flex-shrink:0; position:relative; width:48px; height:28px; border-radius:14px; background:var(--soft2); transition:background-color .15s cubic-bezier(.4,0,.2,1); }
+.sw::after{ content:""; position:absolute; left:4px; top:4px; width:20px; height:20px; border-radius:10px; background:var(--bg); transition:transform .15s cubic-bezier(.4,0,.2,1); }
+[aria-pressed="true"] > .sw{ background:var(--ink); }
+[aria-pressed="true"] > .sw::after{ transform:translateX(20px); }
+/* 14.3판(독립 점검): 누르면 화면을 다시 그려서 전환이 안 돌았음 → postFx가 바뀌기 전 모습(f0 꺼짐·f1 켜짐)을 잠깐 붙였다 떼면 0.15초에 미끄러짐 */
+.sw.f0, .sw.f0::after, .sw.f1, .sw.f1::after{ transition:none; }
+[aria-pressed] > .sw.f0{ background:var(--soft2); } [aria-pressed] > .sw.f0::after{ transform:none; }
+[aria-pressed] > .sw.f1{ background:var(--ink); } [aria-pressed] > .sw.f1::after{ transform:translateX(20px); }
+.ck{ flex-shrink:0; width:24px; height:24px; color:transparent; }
+[aria-pressed="true"] > .ck{ color:var(--ink); }
+.basis .rules > li, .rules.basis > li{ padding:16px 0; }
+.basis .rules > li + li, .rules.basis > li + li{ border-top:1px solid var(--rule); }
+.rules.basis > li:first-child{ padding-top:0; }
+.kt{ display:inline-flex; align-items:center; gap:8px; margin-top:4px; }
+.kt i{ width:12px; height:12px; flex-shrink:0; background:var(--ink); }
+.kt.sm i{ background:var(--soft2); }
+.kt.mx i{ background:var(--sub); }
+.srcs{ margin-top:8px; }
+.srcs li{ font-size:14px; padding:4px 0; }
+.srcs a{ overflow-wrap:anywhere; text-underline-offset:2px; color:var(--sub); }
+.days{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:8px; }
+.days .btn2{ padding:0; }
+.timest{ display:flex; align-items:center; gap:16px; margin-top:8px; }
+.timest .btn2{ width:48px; padding:0; font-size:20px; font-weight:400; }
+.timest b{ min-width:128px; text-align:center; }
+textarea.code{ display:block; width:100%; min-height:112px; margin-top:8px; padding:12px; border:0; border-radius:10px; background:var(--soft); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; line-height:1.4; word-break:break-all; resize:vertical; }
+input.numin{ width:100%; min-height:48px; margin-top:4px; padding:0 12px; border:0; border-radius:10px; background:var(--soft); font-family:var(--font-num); font-size:20px; font-weight:800; }
+/* 식단 추천: 몸 정보 입력칸, 하루 칼로리, 탄단지, 음식 줄 */
+.bodyin{ display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:12px; }
+.fld{ display:block; min-width:0; }
+.inrow{ display:flex; align-items:center; gap:4px; }
+.inrow .numin{ flex:1; min-width:0; margin-top:4px; }
+.inrow .u{ flex-shrink:0; font-size:14px; font-weight:600; color:var(--sub); }
+.kc{ white-space:nowrap; }
+.macros{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.macros > div{ min-width:0; }
+.macros .lab, .macros b{ display:block; }
+.how li{ font-size:14px; color:var(--sub); padding:8px 0; }
+.row .rv.famt{ font-size:16px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+.paidl .rv{ gap:12px; }
+.paidl .price{ color:var(--ink); }
+.demo-sec{ margin-top:48px; padding-top:16px; border-top:1px solid var(--rule); }
+.demo .row .rl span{ font-weight:400; }
+
+/* 12주 마침, 기록장 */
+table.ledger{ width:100%; border-collapse:collapse; margin-top:8px; }
+.ledger th, .ledger td{ text-align:left; vertical-align:top; padding:12px 8px 12px 0; }
+.ledger tbody tr{ border-top:1px solid var(--rule); }
+.ledger thead th{ font-size:14px; color:var(--sub); font-weight:600; }
+.ledger tbody th{ font-weight:600; width:40%; }
+.ledger small{ display:block; font-size:14px; color:var(--sub); }
+.rt-edit li{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; }
+.rt-edit li span{ display:flex; gap:16px; flex-shrink:0; }
+
+/* 겹쳐 뜨는 창, 알림 */
+#sheet{ position:fixed; inset:0; z-index:40; background:var(--veil); display:flex; align-items:flex-end; justify-content:center; }
+.sheet-in{ position:relative; background:var(--card); width:100%; max-width:480px; max-height:90vh; overflow:auto; border-radius:14px 14px 0 0; padding:8px var(--gutter-r) calc(24px + env(safe-area-inset-bottom,0px)) var(--gutter); }
+/* 14.3판 bottom sheet: 처음 열 때만 아래에서 0.2초(들어옴 곡선) + 바탕 같이 어두워짐. 시트 안에서 다시 그릴 땐 움직이지 않음 */
+.sheet-in.enter{ animation:up .2s cubic-bezier(.2,0,0,1) backwards; }   /* backwards: 끝난 뒤엔 자리를 잡지 않아야 끌어 내리기(인라인 transform)가 먹힘 */
+@keyframes up{ from{ transform:translateY(100%); } to{ transform:none; } }
+#sheet.enter{ animation:veilIn .2s cubic-bezier(.2,0,0,1) backwards; }
+@keyframes veilIn{ from{ background:transparent; } }
+.grab{ position:absolute; top:8px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--soft2); }
+.grab, .sheet-h{ touch-action:none; -webkit-user-select:none; user-select:none; }   /* 끄는 동안 글자가 선택돼 끌기가 취소되지 않게 */
+.sheet-ghost{ position:fixed; inset:0; z-index:41; background:var(--veil); display:flex; align-items:flex-end; justify-content:center; pointer-events:none; }
+.sheet-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:56px; }
+.sheet-h .ib{ margin-right:-8px; }
+.sheet-in .figbox .fig{ height:168px; }
+/* 8판: PR 축하 띠(화면 위, 1.8초 뒤 저절로 닫힘, 누르면 닫힘). 원판 불씨 그림과 큰 글자만: 빛 번짐·폭죽·반투명 없음.
+   밝은 화면은 먹색 띠에 흰 글자, 어두운 화면은 밝은 띠에 검은 글자(알림 띠 #toast와 같은 색 짝). 글자 크기는 앱의 7단계 안(40·20·14) */
+#prpop{ position:fixed; left:var(--gutter); right:var(--gutter-r); top:calc(8px + env(safe-area-inset-top,0px)); z-index:30; max-width:448px; margin:0 auto; }
+.prin{ display:flex; align-items:center; gap:12px; background:var(--ink); color:var(--bg); border-radius:14px; padding:12px 16px; cursor:pointer; }
+.prdisc{ flex-shrink:0; width:72px; height:72px; border-radius:50%; background:var(--pr-disc); display:flex; align-items:center; justify-content:center; }
+.prdisc img{ display:block; width:64px; height:64px; }
+.prtx{ min-width:0; }
+.prhead{ font-size:40px; line-height:1; font-weight:800; letter-spacing:-0.02em; }
+.prsay{ font-size:20px; line-height:1.3; font-weight:800; margin-top:4px; }
+.prnum{ font-size:14px; line-height:1.45; font-weight:600; margin-top:4px; }
+.prprev{ font-size:14px; line-height:1.45; font-weight:400; }
+#prpop.go{ animation:prdrop .18s ease-out both; }
+@keyframes prdrop{ from{ transform:translateY(-16px); opacity:0; } }
+.prask{ background:var(--soft); border-radius:12px; padding:12px 16px; }
+.prask .btn2{ background:var(--card); }
+html[lang="ja"] .prask .t16{ word-break:auto-phrase; }   /* 일본어 '…合っていますか？'가 'か？'만 따로 줄바꿈되지 않게 */   /* 옅은 칸 안의 단추는 화면 바탕색으로(칸과 같은 색이면 단추로 안 보임) */
+.prl > li{ display:grid; gap:2px; padding:12px 0; }
+.prl b{ font-weight:600; }
+.prl span{ font-size:14px; color:var(--sub); }
+#toast{ position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top,0px)); transform:translateX(-50%); z-index:60; background:var(--ink); color:var(--bg); font-size:14px; font-weight:600; padding:12px 16px; border-radius:10px; width:max-content; max-width:calc(100% - 32px); text-align:center; }
+
+/* ───────── 11판(2026-11-23 대표님) ─────────
+   아래 4칸 메뉴(#tabs, #app 밖): 흰 판 + 위 1px 줄, 아이콘 24 + 글자 12. 지금 탭만 진하게(주황 안 씀). 아래 고정 단추(.dock)는 메뉴 바로 위로 올림 */
+#tabs{ position:fixed; left:0; right:0; bottom:0; z-index:16; background:var(--card); border-top:1px solid var(--rule); padding:0 var(--gutter-r) env(safe-area-inset-bottom,0px) var(--gutter); }
+.tabs-in{ max-width:448px; margin:0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.tl.tab{ flex-direction:column; justify-content:flex-start; align-items:center; gap:2px; min-height:56px; padding:8px 2px 4px; font-size:12px; font-weight:600; line-height:1.2; color:var(--muted); text-align:center; }
+.tl.tab span{ display:block; max-width:100%; word-break:keep-all; }   /* 일본어·중국어도 '・' 뒤(앱이 넣은 줄바꿈 자리)에서만 꺾임 */
+.tl.tab[aria-current="page"]{ color:var(--ink); font-weight:800; }
+.tl.tab:active{ transform:translateY(1px); }
+@media (min-width:560px){ #tabs{ left:calc(50% - 240px); right:auto; width:480px; border-left:1px solid var(--rule); border-right:1px solid var(--rule); } }
+body.tabbed #app{ padding-bottom:calc(112px + var(--tabh, calc(57px + env(safe-area-inset-bottom,0px)))); }
+body.tabbed #app .dock{ bottom:var(--tabh, calc(57px + env(safe-area-inset-bottom,0px))); padding-bottom:8px; }
+body.tabbed #app:has(.dock.resting){ padding-bottom:calc(212px + var(--tabh, calc(57px + env(safe-area-inset-bottom,0px)))); }
+body.tabbed #app:not(:has(.dock)){ padding-bottom:calc(32px + var(--tabh, calc(57px + env(safe-area-inset-bottom,0px)))); }   /* --tabh = 메뉴 실제 높이(12판, 메뉴 이름이 두 줄이어도) */
+/* 위 줄: 첫 화면은 작은 로고, 다른 탭은 화면 이름 */
+.logo.sm{ width:64px; }
+.topbar .ptitle{ margin:0; min-width:0; }
+/* 종목 칩(웨이트 · WOD · 그룹 수업 · 레이스): 카드와 같은 폭, 고른 것만 검게 */
+.seg.sport{ margin:4px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px)); gap:4px; }
+.seg.sport > .btn2{ min-height:44px; padding:4px 2px; font-size:14px; background:var(--card); }
+.seg.sport > .btn2[aria-checked="true"]{ background:var(--ink); color:var(--bg); }
+/* 연구 근거 한 줄(책 아이콘 + '근비대 기준 · …' + 출처). 누르면 근거 시트 */
+.tl.rbadge{ display:flex; align-items:flex-start; gap:8px; width:100%; min-height:44px; padding:8px 12px; border-radius:12px; background:var(--soft); }
+.rbadge svg{ flex-shrink:0; margin-top:1px; color:var(--sub); }
+.rbadge .bdt{ display:block; min-width:0; }
+.rbadge .bdt b{ display:block; font-size:14px; font-weight:600; line-height:1.4; }
+.rbadge .bdt span{ display:block; font-size:12px; font-weight:400; line-height:1.4; color:var(--sub); }
+.rbadge:active{ background:var(--soft2); }
+html[lang="ja"] .rbadge .bdt b{ word-break:auto-phrase; }   /* 일본어: 'セッ/ト'처럼 낱말 중간에서 꺾이지 않게 */
+/* 처음 설정: '이렇게 시작해요' 줄 오른쪽 작은 근거 표시. 누르는 칸은 40px, 보이는 알약은 작게(줄 높이를 늘리지 않게 위아래 −10px) */
+.plh{ display:flex; align-items:center; justify-content:space-between; gap:4px 8px; flex-wrap:wrap; }
+.tl.rbadge.cp{ width:auto; min-height:40px; margin:-10px -6px -10px 0; padding:0 6px;   /* 4px 단위 예외: 처음 설정 한 화면 여유(11/26 독립 점검) */ background:none; border-radius:0; align-items:center; }
+.rbadge.cp .pill{ display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px;   /* 4px 단위 예외(위와 같은 이유) */ background:var(--soft); color:var(--sub); font-size:12px; font-weight:600; line-height:1.3; white-space:nowrap; }
+.rbadge.cp .pill svg{ width:14px; height:14px; margin:0; }
+.rbadge.cp:active{ background:none; }
+.rbadge.cp:active .pill{ background:var(--soft2); }
+/* '준비 중' 표시(연동 자리): 누르는 것이 아님 */
+.soon{ flex-shrink:0; display:inline-flex; align-items:center; min-height:24px; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--sub); font-size:12px; font-weight:600; line-height:1.3; white-space:nowrap; }
+.chead .soon{ margin-right:8px; }
+.inb .chead{ flex-wrap:wrap; justify-content:flex-start; gap:4px 8px; }
+.inb .chead .sec{ flex:1 1 auto; }
+/* 다른 종목 기록 칸 */
+input.txtin, textarea.memo{ display:block; width:100%; margin-top:4px; padding:12px; border:0; border-radius:10px; background:var(--soft); font-size:16px; font-weight:400; line-height:1.45; }
+input.txtin{ min-height:48px; }
+textarea.memo{ min-height:72px; resize:vertical; }
+input.txtin::placeholder, textarea.memo::placeholder{ color:var(--muted); }
+.seg.rpe{ gap:4px; }
+.seg.rpe > .btn2{ flex-direction:column; gap:0; min-height:56px; padding:4px 2px; }
+.seg.rpe .rn{ font-family:var(--font-num); font-size:16px; font-weight:800; line-height:1.2; }
+.seg.rpe small{ font-size:12px; font-weight:600; line-height:1.3; }
+.laps .row .rv .lt{ color:var(--ink); font-size:16px; }
+.laps .row.on{ background:var(--soft); border-radius:10px; margin:0 -8px; padding-left:8px; padding-right:8px; width:calc(100% + 16px); }
+.adone .row{ min-height:56px; }
+.camb svg{ margin-right:8px; flex-shrink:0; }
+/* 최근 12주 달력: 한 줄 7칸(월~일), 왼쪽이 12주 전. 웨이트 진하게, 다른 종목만 회색, 미래는 빈 칸, 오늘은 바깥 테두리 */
+.hmw{ display:flex; gap:4px; }
+.hmd{ display:grid; grid-template-rows:repeat(7,minmax(0,1fr)); flex-shrink:0; font-size:12px; font-weight:600; line-height:1; color:var(--sub); }
+.hmd span{ display:flex; align-items:center; }
+.hmd span:nth-child(1){ grid-row:1; } .hmd span:nth-child(2){ grid-row:4; } .hmd span:nth-child(3){ grid-row:7; }
+.hm{ flex:1; min-width:0; display:grid; grid-template-rows:repeat(7,auto); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; }
+.hm i{ display:block; aspect-ratio:1; border-radius:4px; background:var(--soft); }
+.hm i.w{ background:var(--ink); }
+.hm i.o{ background:var(--muted); }
+.hm i.fu{ background:transparent; box-shadow:inset 0 0 0 1px var(--rule); }
+.hm i.td{ box-shadow:0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+.hmx{ display:flex; justify-content:space-between; margin-top:8px; padding-left:16px; font-size:12px; font-weight:600; color:var(--sub); }
+.heat .legend{ margin-top:12px; }
+.heat .legend i{ border-radius:3px; }
+.heat .legend i.o{ background:var(--muted); }
+.inb .bodyin.b2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.inb .inrow .u{ width:34px; }   /* kg와 kcal 칸 넓이를 같게 */
+.meal .rl b{ font-size:14px; color:var(--sub); }
+.meal .rl span{ font-size:16px; color:var(--ink); font-weight:600; }
+#app > main.body, #app > main.rec{ min-width:0; }
+
+/* ───────── 12판(2026-11-24 대표님 "다크 에슬레틱 톤" — Nike Run Club·Whoop·Strava의 고대비 에디토리얼) ─────────
+   기본은 어두운 화면: 바탕 매트 차콜 #0B0C10, 카드 #16181F + 1px rgba(255,255,255,.08) 선 + 모서리 20px, 입력칸·칩 #20232D,
+   글자 #F7F8FA / 보조 #8E95A5. 불씨 오렌지 #FF5A1F는 주 단추·고른 종목 칩·완료 체크·휴식 타이머에만, 빛 번짐 없이 평평하게.
+   숫자(무게·횟수·0 / 2회·타이머)는 모두 굵게(800) + 칸 맞춤 숫자(tabular-nums). 주 단추·종목 칩은 큼직한 알약 모양 */
+.card, #app > main.pad{ border-radius:20px; border:1px solid var(--line); }
+.num, .today .kg, .srow .sp, .nextw b, .tno, .srow .sn{ font-variant-numeric:tabular-nums; }
+.cta{ border-radius:999px; min-height:64px; font-weight:800; letter-spacing:-0.01em; }
+.dock-in .btn2{ border-radius:999px; min-height:64px; font-weight:800; background:var(--chip); }
+.btn2{ border-radius:14px; }
+.btn2.chip{ border-radius:999px; }
+.btn2.full{ border-radius:999px; }
+/* 종목 칩(웨이트·WOD·그룹 수업·레이스): 큼직한 알약, 고른 것은 불씨 오렌지 */
+.seg.sport{ gap:4px; margin-top:8px; }
+.seg.sport > .btn2{ border-radius:999px; min-height:48px; background:var(--chip); font-weight:800; }   /* --chip: 밝은 화면에서도 바탕과 구분되게 */
+.seg.sport > .btn2[aria-checked="true"]{ background:var(--accent); color:var(--on-accent); }
+/* 완료 체크(세트 표·오늘의 루틴)는 오렌지 원 + 어두운 체크 */
+.chk.on{ background:var(--accent); color:var(--on-accent); }
+.today .tno.ok{ background:var(--accent); color:var(--on-accent); }
+/* 휴식 타이머: 숫자와 막대 모두 오렌지 */
+.rbt b{ color:var(--accent); font-weight:800; }
+.restbar{ border:1px solid var(--line); border-radius:20px; box-shadow:none; }
+.restbar .pbar i{ background:var(--accent); }
+/* 큰 숫자: 이번 주 0 / 2회, 오늘의 루틴 무게, 세트 표 */
+.week .wn b{ font-size:40px; line-height:1; font-weight:800; }
+#app:has(.donebox) .week .wn b{ font-size:28px; }   /* 운동 끝 화면은 총 볼륨(56)이 주인공이라 이번 주 숫자는 한 단계 작게(한 화면 글자 크기 6종) */
+.week .wrow{ margin-top:8px; }
+.wbar i.on{ background:var(--ink); }
+.today .kg{ font-family:var(--font-num); font-weight:800; font-size:20px; }
+.today .kg.find{ font-family:var(--font-text); font-weight:600; font-size:14px; }
+.today .kg.txt{ font-family:var(--font-text); font-weight:600; font-size:14px; color:var(--ink); }
+.srow .cw, .srow .cr{ font-weight:800; }
+/* 위 줄: 로고·화면 이름을 조금 크게 */
+.topbar{ min-height:64px; }
+.logo.sm{ width:84px; }
+.topbar .ptitle{ font-size:32px; font-weight:800; letter-spacing:-0.03em; line-height:1.15; }
+/* 아래 메뉴·시트·입력칸 */
+#tabs{ border-top:1px solid var(--line); }
+.tl.tab{ color:var(--sub); }   /* 고르지 않은 메뉴 글자도 읽히게(대비 4.5 이상) */
+input.txtin::placeholder, textarea.memo::placeholder{ color:var(--sub); }
+.sheet-in{ border-radius:20px 20px 0 0; }
+input.numin, input.txtin, textarea.memo{ background:var(--soft); }
+.rbadge, .tl.rbadge{ border-radius:14px; }
+/* 체성분 탭: '체성분 결과지가 없어요 ▾' 접기 */
+.acc-h{ width:100%; justify-content:space-between; gap:8px; }
+.acc-h[aria-expanded="true"] .chev svg{ transform:rotate(180deg); }
+.coach{ color:var(--sub); }
+@media (prefers-reduced-motion: reduce){ .sw::after{ transition:none; } .cta:active{ transform:none; } .lbar i.arrive, .sheet-in.enter, #sheet.enter, #prpop.go{ animation:none; } }
+
+/* ───────── 13판(2026-11-24 대표님 7가지) ───────── */
+:root{ --mark:url("media/mark.png"); }   /* 미니 심볼: 확정 엠블럼의 원판 얼굴만 동그랗게 잘라 냄(새로 그리지 않음) */
+.mark{ display:inline-block; flex:none; width:32px; height:32px; background:var(--mark) center/contain no-repeat; }
+/* 첫 화면 위 줄: 미니 심볼 + 앱 이름(큰 로고 대신), 처음 설정 머리도 같은 모양 */
+.topbar .ptitle.brandh{ display:flex; align-items:center; gap:12px; font-size:28px; }   /* 첫 화면 앱 이름은 28px(한 화면 글자 크기 6종: 이번 주 숫자 40·볼륨 56과 함께) */
+.brand.mini{ display:flex; align-items:center; gap:8px; line-height:1.2; font-size:20px; font-weight:800; }
+/* 시작 화면(풀 로고): 누르기를 막지 않음 */
+#splash{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; background:var(--bg); pointer-events:none; transition:opacity .3s ease; }
+#splash .logo{ width:min(56vw,240px); }
+#splash.out{ opacity:0; }
+/* 설정 맨 아래: 풀 로고 + 판 */
+.about{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.about .logo{ width:112px; }
+/* 주 운동 횟수 1~7: 일곱 칸 */
+.seg.n7{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.seg.n7 > .btn2{ padding:0; min-width:0; font-size:16px; font-weight:800; }
+/* 머신 위주 / 프리웨이트 / 혼합(루틴 카드 위에서는 조금 띄움) */
+.rt .seg.stl{ margin-top:12px; }
+.seg.stl > .btn2{ padding:4px 4px; word-break:keep-all; }
+/* 루틴 줄 옆 머신 ↔ 프리웨이트 단추 */
+.today li.trw{ display:flex; align-items:center; gap:8px; }
+.today li.trw > .trow{ flex:1; min-width:0; }
+.ib.flip{ flex:none; width:40px; height:40px; min-height:40px; border-radius:999px; background:var(--chip); color:var(--ink); }
+.ib.flip svg{ width:18px; height:18px; }
+.today .trow.hasflip{ grid-template-columns:28px minmax(0,1fr) auto; }   /* 바꾸기 단추가 있으면 > 표시는 뺌 */
+/* 운동 화면 이름 아래 머신 | 프리웨이트 */
+.seg.kseg{ max-width:280px; }
+.seg.kseg > .btn2{ min-height:40px; border-radius:999px; font-size:14px; font-weight:800; background:var(--chip); }
+.seg.kseg > .btn2[aria-checked="true"]{ background:var(--ink); color:var(--bg); }   /* 고른 쪽은 다른 고르기처럼 흰 알약 */
+/* 지금 세트 줄 오른쪽 kg | lb */
+.cshead{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.utg{ display:inline-flex; padding:2px; border-radius:999px; background:var(--soft); }
+.utg .tl{ min-width:44px; min-height:40px; padding:0 12px; justify-content:center; border-radius:999px; font-size:14px; font-weight:800; color:var(--sub); }
+.utg .tl[aria-checked="true"]{ background:var(--ink); color:var(--bg); }
+/* 자세 팁 3단: 세팅 / 동작 포인트 / 흔한 실수 */
+.use dl > div{ grid-template-columns:minmax(0,1fr); gap:2px; padding:8px 0; border-top:1px solid var(--line); }
+.use dl > div:first-child{ border-top:0; }
+html[lang="en"] .use dl > div{ grid-template-columns:minmax(0,1fr); }
+.use dd{ font-size:16px; color:var(--ink); }
+.use ul{ margin:0; padding:0; list-style:none; }
+.use li + li{ margin-top:2px; }
+.tip-err b{ display:block; font-weight:600; }
+.tip-err span{ display:block; color:var(--sub); }
+.tip-err .tl{ margin-top:4px; }
+/* WOD 화이트보드 */
+textarea.memo.board{ min-height:136px; line-height:1.5; }
+.seg.wtype{ flex-wrap:wrap; }
+.seg.wtype > .btn2{ flex:1 1 28%; }
+@media (prefers-reduced-motion: reduce){ #splash{ transition:none; } }
+
+/* ───────── 14판(2026-11-24 대표님 결정 7개 + 회의 합의) ───────── */
+/* 홈 왼쪽 위 로고 ③: 바벨 든 마스코트(원판 원 없이 누끼) + BBAKFIT 글자, 높이 32px */
+.blift{ display:block; flex:none; height:32px; aspect-ratio:235/128; background:url("media/logo-lift.png") center/contain no-repeat; }
+.bword{ display:block; flex:none; height:19px; aspect-ratio:383/64; background:var(--wordmark) left center/contain no-repeat; }
+.topbar .ptitle.brandh{ gap:8px; }
+/* 14.1판(11/25 대표님 "마스코트 너무 작다, 옆에 글씨에 비해서"): 첫 화면 위 줄은 마스코트 52px · 글자 20px(32·40·44·48·52·56px 비교, 320 폭에서도 한 줄). 그림은 2배 크기(470×256)로 다시 뽑음. 내 루틴(기록장)이면 이름은 BBAKFIT 아래 14px 줄(옆에 두면 320 폭에서 겹침, 글자 크기 6종 안) */
+.topbar .brandh .blift{ height:52px; }
+.topbar .brandh .bword{ height:20px; }
+.topbar .brandh{ gap:12px; }
+.topbar .brandh .bcol{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+/* 14.1판 독립 점검: 계속하는 부위 이름은 낱말 단위로 줄바꿈(일본어 'る'만 떨어지던 것), 내보내기 파일 단추 밑줄 없음, 320 폭 강도 칩(스페인어 '3 Moderado' 1px 넘침) */
+.set .hrow .rl b{ word-break:keep-all; overflow-wrap:anywhere; }
+a.btn2.nolink{ text-decoration:none; }
+@media (max-width:359px){ .seg.rpe{ gap:4px; } .seg.rpe > .btn2{ padding:4px 1px; } }
+@media (max-width:374px){ html[lang="es"] .seg.rpe small{ letter-spacing:-0.06em; } }   /* 재점검: 스페인어 'Moderado'(56.8px)가 320·360 폭 칩(51.6·54.8px)을 1~2px 넘음 → 375 폭 밑에서만 스페인어 글자 사이를 좁힘(375 이상·다른 언어 그대로) */
+.evnote p{ margin:0; }
+.evnote p.gap4{ margin-top:4px; }
+/* 14.1판: 설정 '지금 단계로 계속하는 부위'의 [계속하기 취소]는 한 줄로(부위 이름 쪽이 줄바꿈) */
+.set .row > .tl[data-act="unhold"]{ white-space:nowrap; flex-shrink:0; margin-left:12px; }
+.topbar .brandh .wkno{ font-size:14px; font-weight:600; line-height:1.15; letter-spacing:0; color:var(--sub); white-space:nowrap; }
+/* 보조 동작 꼬리표, 하루 두 번 */
+.auxtag, .twice{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--sub); font-size:12px; font-weight:600; vertical-align:2px; line-height:1.5; }
+.title .twice{ font-size:12px; }
+/* 근거 카드·앱 원칙 */
+.evc{ border-top:1px solid var(--rule); padding:16px 0 4px; }
+h2 + .evc, .sheet-h + .evc{ border-top:0; }
+.evc .et{ font-size:16px; font-weight:600; line-height:1.4; }
+.evc .ek{ font-size:14px; line-height:1.6; margin-top:8px; color:var(--ink); }
+.evc .es{ font-size:12px; line-height:1.5; margin-top:12px; color:var(--sub); }
+.evc .es a{ color:inherit; text-decoration:underline; text-underline-offset:2px; }
+.evnote{ border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:14px; line-height:1.6; background:var(--soft); }
+.basis .prl li, #sheet .prl li, .sheet-ghost .prl li{ display:block; }
+.basis .prl li b, #sheet .prl li b, .sheet-ghost .prl li b{ display:block; font-size:16px; font-weight:600; }
+.basis .prl li span, #sheet .prl li span, .sheet-ghost .prl li span{ display:block; font-size:14px; color:var(--sub); line-height:1.55; margin-top:2px; }
+/* 바벨: 무게 칸 위 '봉 포함 20kg', 처음 한 번 묻는 칸 */
+.barchip{ margin-top:4px; gap:4px; color:var(--sub); font-weight:600; }
+.barchip svg{ width:12px; height:12px; }
+.note.barask .seg{ margin-top:8px; }
+/* 달력: 하루 두 번 한 날은 점 두 개 */
+.hm i.x2, .legend i.x2{ position:relative; }
+.hm i.x2::after, .legend i.x2::after{ content:""; position:absolute; left:50%; top:50%; width:8px; height:3px; transform:translate(-50%,-50%); background:radial-gradient(circle at 1.5px 50%, var(--bg) 1.5px, transparent 1.6px), radial-gradient(circle at 6.5px 50%, var(--bg) 1.5px, transparent 1.6px); }
+/* 14판 독립 점검에서 고침: 쪽지 안 고르기 칸은 카드색(쪽지 바탕과 같아 버튼으로 안 보이던 것), 이름 옆 꼬리표는 줄을 차지하지 않게 */
+.note .seg .btn2{ background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
+.note .seg .btn2[aria-checked="true"]{ background:var(--ink); color:var(--bg); }
+.row .rl b .twice, .row .rl b .auxtag{ display:inline-block; width:auto; font-size:12px; color:var(--sub); }
+
+/* ───────── 14.3판(2026-11-25 대표님 'UI 부품 사전' docs/UI_PATTERNS_45.md) ─────────
+   움직임은 '방금 바뀐 한 곳'에만 한 번(app.js once). 시간·곡선은 사전 0번 공통 기준(들어옴 0.2초 cubic-bezier(.2,0,0,1), 나감 0.16초, 튐은 완료에만) */
+/* toast: 8px 내려오며 나타남 / 사라짐, 저장·완료는 체크 아이콘 */
+#toast{ display:flex; align-items:center; justify-content:center; gap:8px; }
+#toast .tk{ display:inline-flex; flex-shrink:0; }
+#toast .tk svg{ width:18px; height:18px; }
+#toast.ok > span:last-child{ text-align:left; }   /* 14.3판(독립 점검): 두 줄이 되면 체크와 글이 떨어져 보였음 → 체크가 있을 때는 글을 체크 옆에 붙여 왼쪽 정렬 */
+.sheet-in.swap > :not(.grab):not(.sheet-h){ animation:scrIn .15s cubic-bezier(.2,0,0,1) backwards; }
+.sheet-in:focus{ outline:none; }   /* 포커스를 둘 단추를 못 찾을 때만 판 자체로(tabindex=-1) — 판 전체에 테두리는 그리지 않음 */   /* 시트 → 다른 시트: 판은 그대로, 내용만 0.15초에 나타남 */
+#toast.in{ animation:toastIn .2s cubic-bezier(.2,0,0,1) both; }
+#toast.out{ animation:toastOut .16s cubic-bezier(.4,0,1,1) both; }
+@keyframes toastIn{ from{ opacity:0; transform:translate(-50%,-8px); } to{ opacity:1; transform:translateX(-50%); } }
+@keyframes toastOut{ from{ opacity:1; transform:translateX(-50%); } to{ opacity:0; transform:translate(-50%,-8px); } }
+/* success check: 방금 체크한 세트 칸만 체크를 그리듯 + 튐 */
+.chk.pop{ animation:chkPop .26s cubic-bezier(.34,1.56,.64,1) both; }
+.chk.pop svg path{ stroke-dasharray:22; stroke-dashoffset:22; animation:chkDraw .22s cubic-bezier(.2,0,0,1) .04s forwards; }
+@keyframes chkPop{ 0%{ transform:scale(.8); } 60%{ transform:scale(1.1); } 100%{ transform:none; } }
+@keyframes chkDraw{ to{ stroke-dashoffset:0; } }
+/* stepper: 한 번 누른 숫자가 살짝 튐 */
+.bump{ display:inline-block; animation:bump .12s cubic-bezier(.2,0,0,1); }
+@keyframes bump{ 50%{ transform:scale(1.06); } }
+/* accordion: 펼친 그 순간만 내용이 위에서 살짝 나타남 */
+.acc-in{ animation:accIn .2s cubic-bezier(.2,0,0,1) both; }
+@keyframes accIn{ from{ opacity:0; transform:translateY(-4px); } }
+/* tab switch: 화면이 바뀌면 투명도만 0.18초(아래 고정 단추 .dock이 #app 안이라 위치는 안 움직임) */
+#app.scr-in{ animation:scrIn .18s cubic-bezier(.2,0,0,1); }
+@keyframes scrIn{ from{ opacity:.35; } }
+@media (prefers-reduced-motion: reduce){ #toast.in, #toast.out, .chk.pop, .chk.pop svg path, .bump, .acc-in, #app.scr-in, .sheet-in.swap > :not(.grab):not(.sheet-h){ animation:none; } .sw, .sw::after, .chev svg{ transition:none; } .chk.pop svg path{ stroke-dashoffset:0; } }
+
+/* 1.0 최종 검수(2026-11-29, emil-design-eng·web-design-guidelines): 보조 단추·목록 줄도 누르는 순간 반응
+   - 보조 단추(.btn2)는 0.97배로 살짝 눌림(0.1초, 손 떼면 0.16초에 돌아옴) · 목록 줄(.row)은 글자가 잠깐 옅어짐(넓은 줄이 줄어들면 어지러움)
+   - 두 번 눌러 확대 막기(touch-action) — 무게 ± 꾹 누르기(.hold)는 원래 규칙 그대로
+   - 폰 '동작 줄이기'면 크기 변화 없이 잠깐 옅어지기만(고른 단추 글자가 바탕에 묻히지 않게) */
+button, a.row{ touch-action:manipulation; }
+.btn2{ transition:transform .16s cubic-bezier(.2,.8,.2,1), background-color .15s ease, color .15s ease; }
+.btn2:active:not(:disabled){ transform:scale(.97); transition-duration:.1s; }
+button.row, a.row{ transition:opacity .15s ease; }
+button.row:active, a.row:active{ opacity:.55; transition-duration:.05s; }
+.seg.stl > .btn2{ line-height:1.2; }   /* '머신+프리웨이트'가 한 칸에 두 줄로 들어가게(글자 크기는 그대로 — 한 화면 글자 크기 6종 규칙) */
+@media (prefers-reduced-motion: reduce){ .btn2, button.row, a.row{ transition:none; } .btn2:active:not(:disabled){ transform:none; opacity:.7; } }
+/* 1.1(2026-11-30, apps/gym/ROADMAP.md ④⑤): 오늘 운동 위 목표 1탭 · 처음 설정 대표 운동 미리보기 */
+.rt .seg.gseg{ margin-top:12px; }
+.peek{ word-break:keep-all; overflow-wrap:anywhere; }   /* 좁은 폰에선 두 줄(잘라서 숨기지 않음), 개수 칸은 안 꺾임 */
+.peek .pm{ white-space:nowrap; }
+/* 1.1: 처음 설정에 1RM 줄이 하나 늘어서 390×844 한 화면(10판)을 지키려고 질문 사이·기구 줄·요약 카드 여백을 조금씩(누르는 칸 44px은 그대로) */
+.onb.v11 .onbq .q{ margin-top:10px; }
+.onb.v11 .onbq .q:first-child{ margin-top:0; }
+.onb.v11 .eqrow{ margin-top:8px; }
+.onb.v11 .eqrow .row{ min-height:44px; padding:2px 0; }
+.onb.v11 .plan{ padding-top:10px; padding-bottom:10px; }
+/* 1.1 QA(2026-11-30 대표님 미리보기 전수 점검): html.v11일 때만(1.0 화면 그대로) */
+/* 기록 달력: 웨이트 = 주황(주 색), 다른 종목 = 회색 글자색 — 오늘 끝낸 날도 그 색으로 채움 */
+html.v11 .hm i.w, html.v11 .heat .legend i:not(.o){ background:var(--accent); }
+html.v11 .hm i.o, html.v11 .heat .legend i.o{ background:var(--sub); }
+/* 2차(11/30 밤): 종목마다 색 — 웨이트 주황 · WOD 노랑 · 그룹 수업 초록 · 레이스 하늘(같은 날 여럿이면 하나). 오늘 테두리(3.5px)가 카드 끝에서 잘리지 않게 오른쪽 안쪽 여백 */
+html.v11 .hm, html.v11 .hmx{ padding-right:5px; }
+html.v11 .hm i.k-wod, html.v11 .heat .legend i.k-wod{ background:#E9B23F; }
+html.v11 .hm i.k-class, html.v11 .heat .legend i.k-class{ background:#3FA88C; }
+html.v11 .hm i.k-race, html.v11 .heat .legend i.k-race{ background:#5B9BD5; }
+html.v11 .heat .legend{ display:flex; flex-wrap:wrap; gap:4px 12px; }
+html.v11 .heat .legend i.x2{ background:var(--sub); }   /* '하루 2회' 표시가 웨이트 주황으로 읽히지 않게 */
+/* 아래 시트: 내용이 길면 시트 안에서 넘김(아이폰 주소창 아래로 잘리지 않게 보이는 높이 기준) */
+html.v11 .sheet-in{ max-height:min(90vh, calc(100dvh - 32px)); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+/* 아래 고정 단추: 실제 높이(--dockh, app.js syncDockH)만큼 + 메뉴 + 32px 여백(쉬는 시간 막대가 붙어도) */
+html.v11 body #app#app:has(.dock){ padding-bottom:calc(var(--dockh, 96px) + 32px + env(safe-area-inset-bottom,0px)); }
+html.v11 body.tabbed #app#app:has(.dock){ padding-bottom:calc(var(--dockh, 96px) + var(--tabh, calc(57px + env(safe-area-inset-bottom,0px))) + 32px); }
+/* 운동 화면: 동작 그림을 조금 낮춰 세트 표·무게 칸·세트 완료가 한 손 엄지 자리 가까이(그림은 누르면 크게 그대로) */
+html.v11 .work-fig .fig{ height:124px; }
+@media (max-height:700px){ html.v11 .work-fig .fig{ height:96px; } }
+/* 단위(kg·kcal·분)는 입력칸 안 오른쪽: 칸 전체가 한 상자(바탕색), 숫자는 오른쪽 맞춤 → 좁은 칸에서도 단위가 칸 밖으로 안 나감 */
+html.v11 .inrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0; margin-top:4px; border-radius:10px; background:var(--soft); }
+html.v11 .inrow .numin{ margin-top:0; padding-right:6px; background:transparent; text-align:right; }
+html.v11 .inrow .numin:focus-visible{ outline:none; }
+html.v11 .inrow:focus-within{ outline:3px solid var(--accent); outline-offset:2px; }
+html.v11 .inrow .u{ padding-right:12px; white-space:nowrap; }
+html.v11 .inrow .u:empty{ padding-right:6px; }
+/* 390 폭: '머신+프리웨이트'는 글자만큼 넓게 한 줄(좁은 320 폭은 예전처럼 두 줄 허용) */
+@media (min-width:375px){ html.v11[lang="ko"] .seg.stl > .btn2{ flex:1 1 auto; white-space:nowrap; } }
+/* 오탭 줄이기: 목록의 '무게 찾기'와 ⇄ 사이, 세트 표 '무게 +'와 '횟수 −' 사이를 넓게 */
+html.v11 .today li.trw{ gap:16px; }
+html.v11 .steppers{ gap:20px; }
+@media (max-width:359px){ html.v11 .steppers{ gap:8px; } }
+/* 아래 고정 단추가 마지막 줄 글자를 가리지 않게 여백을 단추 높이만큼 더 */
+
+/* 초보자 한 줄 풀이(목표·기구·WOD·레이스) */
+.hint1{ margin-top:6px; font-size:14px; line-height:1.4; color:var(--sub); }
+/* 내 루틴 표: 줄을 누르면 그 운동으로 */
+html.v11 .ledger tr.lgo{ cursor:pointer; }
+html.v11 .ledger .lgob{ min-height:0; padding:0; font:inherit; font-weight:600; text-align:left; color:var(--ink); }
+/* 처음 설정에 한 줄 풀이 둘(목표·기구)이 늘어 390×844 한 화면(10판)을 지키려고 질문 사이를 조금 더 좁힘(누르는 칸 크기는 그대로) */
+.onb.v11 .onbq .q{ margin-top:4px; }
+.onb.v11 .onbq .q:first-child{ margin-top:0; }
+.onb.v11 .onbq .seg{ margin-top:6px; }
+.onb.v11 .hint1{ margin-top:2px; }
+.onb.v11 .eqrow{ margin-top:4px; }
+
+/* 1.1(2026-12-01 대표님 '2D 근육 색칠'): 근육 그림(앞·뒤) + 시작-끝 자세 가이드 + 범례. 해부도 판은 밝은·어두운 화면 모두 #0E1014(대표님 지정) */
+html.v11 .musbox{ margin-top:2px; }
+html.v11 .mus-row{ display:flex; align-items:center; gap:8px; }
+html.v11 .mus-g{ flex:1 1 auto; min-width:0; }
+html.v11 .mus-g .fig.guide{ display:block; width:100%; height:132px; max-height:none; }
+html.v11 .mus.full{ flex:0 0 auto; display:flex; gap:2px; background:#0E1014; border-radius:12px; padding:8px 6px; }
+html.v11 .musbox:not(.with-g) .mus.full{ margin:0 auto; }
+html.v11 .mus .mus-v{ display:block; height:132px; width:auto; }
+html.v11 .mus-leg{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin-top:8px; font-size:12px; line-height:1.4; color:var(--sub); }
+html.v11 .mchip{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+html.v11 .mchip i{ width:8px; height:8px; border-radius:50%; background:#FF4D4D; }
+html.v11 .mchip.s i{ background:#FF9F43; }
+html.v11 .mcap{ margin-left:auto; }
+html.v11 .mus-nm{ margin-top:4px; font-size:14px; line-height:1.45; }
+html.v11 .mus-nm span{ color:var(--sub); }
+html.v11 .work-fig .mus-g .fig.guide, html.v11 .work-fig .mus .mus-v{ height:120px; }
+@media (max-height:700px){ html.v11 .work-fig .mus-g .fig.guide, html.v11 .work-fig .mus .mus-v{ height:96px; } }
+html.v11 .th11{ display:flex; align-items:center; gap:4px; flex-shrink:0; }
+html.v11 .mus.mini{ display:block; flex-shrink:0; width:44px; height:72px; background:#0E1014; border-radius:8px; padding:3px 2px; box-sizing:border-box; }
+html.v11 .mus.mini .mus-v{ width:100%; height:100%; }
+html.v11 .alts .row .th11 .fig.still{ width:64px; max-height:72px; }
+
+/* RepDB 그림(2026-12-01, REPDB_APPLY_GUIDE.md 2.5): .fig의 높이 규칙을 그대로 쓰고 비율만 유지 */
+img.fig.arimg, video.fig.arvid{ object-fit:contain; object-position:center; }
+img.fig.guide{ width:auto; height:132px; }
+.arguide{ display:flex; align-items:center; gap:4px; width:100%; }
+.arguide img.fig.guide{ flex:1 1 0; min-width:0; height:132px; }
+html.v11 .work-fig .arguide img.fig.guide{ height:120px; }
+@media (max-height:700px){ html.v11 .work-fig .arguide img.fig.guide{ height:96px; } }
+.alts .row img.fig.still.arimg{ width:72px; height:72px; }
+html.v11 .alts .row .th11 img.fig.still.arimg{ width:64px; height:64px; }
+.arguide .argo{ flex:0 0 auto; width:7px; height:7px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); margin:0 2px 0 -2px; }
+
+/* 1.1 운동 화면 동작 카드: 움직이는 그림 하나만 가운데 크게(12/1) */
+html.v11 .musbox.solo{ display:flex; flex-direction:column; align-items:center; }
+html.v11 .solo-art{ width:100%; display:flex; justify-content:center; }
+html.v11 .work-fig .solo-art img.fig.arimg{ width:auto; max-width:100%; height:220px; aspect-ratio:1/1; }
+@media (max-height:700px){ html.v11 .work-fig .solo-art img.fig.arimg{ height:176px; } }
+html.v11 .musbox.solo .mus-nm{ align-self:stretch; margin-top:8px; }

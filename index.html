@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>빡핏</title>
+<meta name="description" content="헬스장 초보에게 오늘 할 운동과 무게를 알려 주는 운동 기록 앱 빡핏.">
+<link rel="icon" type="image/png" sizes="192x192" href="media/icon-192.png">
+<link rel="apple-touch-icon" href="media/icon-180.png">
+<script>/* 12판: 앱 파일을 받기 전에 화면 모드부터(밝게 번쩍임 방지). app.js의 저장값 정리 규칙과 같음 */try{var gp=(JSON.parse(localStorage.getItem('gym.final.v1')||'null')||{}).prefs||{},gm=!('themePick' in gp)?(gp.theme==='auto'||gp.theme==='dark'?gp.theme:'dark'):(gp.themePick?gp.theme:'dark');if(gm==='light'||gm==='dark')document.documentElement.setAttribute('data-theme',gm)}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><span class="logo"></span></div>
+<div id="app"></div>
+<nav id="tabs" hidden></nav>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px">자바스크립트가 켜져 있어야 움직여요. JavaScript is required.</p></noscript>
+<script src="i18n.js"></script>
+<script src="i18n-en.js"></script>
+<script src="i18n-ja.js"></script>
+<script src="i18n-zh.js"></script>
+<script src="i18n-es.js"></script>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="figures.js"></script>
+<script src="share.js"></script>
+<script src="sound.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
