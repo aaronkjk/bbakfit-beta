@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>버릇 도둑 — 회색 상자 시제품</title>
+<style>
+  /* 회색 상자(Greybox): 화풍은 3주 차에 고름. 지금은 판 흐름·손맛·폭로 카드만 본다 */
+  :root { --bg:#d9d9d6; --ink:#2b2b2b; --mid:#8c8c88; --box:#bdbdb8; --dark:#5e5e5a; --hit:#2b2b2b; --pad:#cfcfcb; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    word-break:keep-all; overflow-wrap:break-word; line-height:1.5; overscroll-behavior:none; }
+  body { display:flex; justify-content:center; }
+  #app { position:relative; width:100%; max-width:480px; height:100%; display:flex; flex-direction:column;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom); user-select:none; -webkit-user-select:none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 위 정보줄 */
+  #hud { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:12px 0 6px; }
+  .side { display:flex; flex-direction:column; gap:4px; font-size:14px; }
+  .side.r { align-items:flex-end; }
+  .pips { display:flex; gap:4px; }
+  .pip { width:14px; height:14px; border:2px solid var(--ink); background:var(--ink); }
+  .pip.off { background:transparent; }
+  #timer { font-size:28px; font-weight:700; min-width:3ch; text-align:center; }
+  #roundNo { font-size:13px; color:var(--dark); text-align:center; }
+  #status { align-self:center; margin:2px 0 0; font-size:13px; padding:2px 10px; border:2px solid var(--dark); color:var(--dark); }
+
+  /* 결투 자리 */
+  #arena { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; min-height:220px; }
+  #fighters { display:flex; justify-content:space-between; align-items:flex-end; width:100%; max-width:360px; }
+  .fighter { width:42%; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .body { width:100%; aspect-ratio: 3 / 4; max-height:30vh; background:var(--box); border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; }
+  .fighter.a .body { background:var(--mid); }
+  .who { font-size:14px; color:var(--dark); }
+  .shake { animation: shake .08s linear 1; }
+  @keyframes shake { 0%{transform:translateX(0)} 33%{transform:translateX(-6px)} 66%{transform:translateX(6px)} 100%{transform:translateX(0)} }
+  #cue { font-size:30px; font-weight:700; height:44px; }
+  #line { font-size:16px; min-height:48px; text-align:center; max-width:320px; }
+
+  /* 두 엄지 */
+  #pad { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 0 18px; }
+  .col { display:grid; gap:10px; }
+  .btn { appearance:none; border:3px solid var(--ink); background:var(--pad); color:var(--ink); font:inherit;
+    font-size:20px; font-weight:700; min-height:64px; padding:8px; border-bottom-width:7px; touch-action:manipulation; cursor:pointer; }
+  .btn:active, .btn.down { border-bottom-width:3px; transform:translateY(4px); }
+  .btn small { display:block; font-size:12px; font-weight:400; color:var(--dark); }
+  #pad.closed .btn { opacity:.55; }
+  #pad.open .btn { opacity:1; }
+
+  /* 겹쳐 뜨는 판 */
+  .sheet { position:absolute; inset:0; background:var(--bg); display:none; flex-direction:column; justify-content:flex-start;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom)); gap:14px; overflow:auto; }
+  .sheet.on { display:flex; }
+  /* 내용이 길면 위가 잘리지 않게: 가운데 맞춤 대신 위아래 자동 여백 */
+  .sheet > :first-child { margin-top:auto; } .sheet > :last-child { margin-bottom:auto; }
+  .sheet h1 { margin:0; font-size:28px; }
+  .sheet h2 { margin:0; font-size:20px; }
+  .sheet p { margin:0; }
+  .card { border:3px solid var(--ink); background:#ecece9; padding:16px; }
+  .card .k { font-size:13px; color:var(--dark); }
+  .card .t { font-size:22px; font-weight:700; margin-top:4px; }
+  .rules { font-size:15px; }
+  .rules td { padding:2px 8px 2px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row .btn { flex:1; min-width:96px; font-size:18px; min-height:56px; }
+  .muted { color:var(--dark); font-size:14px; }
+  #eCards .t { font-size:17px; }
+  #dbg { font-size:12px; white-space:pre-wrap; color:var(--dark); max-height:120px; overflow:auto; }
+  @media (prefers-reduced-motion: reduce) { .shake { animation:none; } .btn:active, .btn.down { transform:none; } }
+  @media (min-height: 760px) { .btn { min-height:76px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="side"><span>나</span><div class="pips" id="hpP"></div></div>
+    <div><div id="timer" class="num">30</div><div id="roundNo" class="num">1 / 3판</div></div>
+    <div class="side r"><span>거울 도깨비</span><div class="pips" id="hpA"></div></div>
+  </div>
+  <div id="status">관찰 중</div>
+
+  <div id="arena">
+    <div id="cue"></div>
+    <div id="fighters">
+      <div class="fighter p"><div class="body" id="bodyP"></div><div class="who">나</div></div>
+      <div class="fighter a"><div class="body" id="bodyA"></div><div class="who">도깨비</div></div>
+    </div>
+    <div id="line" aria-live="polite"></div>
+  </div>
+
+  <div id="pad" class="closed">
+    <div class="col">
+      <button class="btn" data-m="block">막기<small>D</small></button>
+      <button class="btn" data-m="retreat">빠지기<small>F</small></button>
+    </div>
+    <div class="col">
+      <button class="btn" data-m="slash">베기<small>J</small></button>
+      <button class="btn" data-m="thrust">찌르기<small>K</small></button>
+    </div>
+  </div>
+
+  <!-- 시작 -->
+  <section class="sheet on" id="sStart">
+    <h1>버릇 도둑</h1>
+    <p>거울 도깨비는 네가 낸 수를 기억한다. 판이 끝날 때마다 네 버릇을 하나 훔쳐 간다.</p>
+    <table class="rules">
+      <tr><td><b>빠지기</b></td><td>베기를 헛치게 한다</td></tr>
+      <tr><td><b>베기</b></td><td>막기를 부순다</td></tr>
+      <tr><td><b>막기</b></td><td>찌르기를 튕긴다</td></tr>
+      <tr><td><b>찌르기</b></td><td>빠지는 상대를 쫓는다</td></tr>
+    </table>
+    <p class="muted">'합' 신호가 뜨면 1초 안에 한 수. 베기·찌르기가 마주치면 둘 다 맞는다. 30초 · 다섯 대 · 3판.</p>
+    <div class="row"><button class="btn" id="go">시작</button></div>
+  </section>
+
+  <!-- 판 끝 -->
+  <section class="sheet" id="sRound">
+    <h2 id="rTitle"></h2>
+    <div class="card"><div class="k">훔친 버릇</div><div class="t" id="rCard"></div><div class="muted" id="rCount"></div></div>
+    <p id="rRead" class="num"></p>
+    <div class="row"><button class="btn" id="next">다음 판</button></div>
+  </section>
+
+  <!-- 묶음 끝 -->
+  <section class="sheet" id="sEnd">
+    <h2 id="eTitle"></h2>
+    <div id="eCards"></div>
+    <p><b>도깨비가 네 버릇을 읽었다고 느꼈나요?</b></p>
+    <div class="row" id="eAsk">
+      <button class="btn" data-a="yes">읽혔다</button>
+      <button class="btn" data-a="some">조금</button>
+      <button class="btn" data-a="no">아니다</button>
+    </div>
+    <p id="eThanks" class="muted"></p>
+    <div class="row"><button class="btn" id="again">다시 3판</button><button class="btn" id="copy">기록 복사</button></div>
+    <div id="dbg"></div>
+  </section>
+</div>
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var HT = window.HabitThief, T = HT.T, NAME = HT.NAME;
+  var q = new URLSearchParams(location.search);
+  var EPS = q.has('eps') ? Math.min(0.5, Math.max(0, +q.get('eps'))) : 0.2;
+  var DEBUG = q.get('debug') === '1';
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = $('pad'), M = null, seed = q.has('seed') ? +q.get('seed') : (Date.now() % 100000), answers = [], lastSeen = 0;
+  var DT = 1 / 60, acc = 0, prev = 0;
+
+  function pips(el, n) {
+    var h = '';
+    for (var i = 0; i < T.HP; i++) h += '<span class="pip' + (i < n ? '' : ' off') + '"></span>';
+    el.innerHTML = h;
+  }
+  function shake(el) {
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  }
+
+  // 도깨비 한 마디: 내 수를 맞혔을 때만(이미 낸 뒤라 공정)
+  var READ_LINE = { slash: '벨 줄 알았다.', thrust: '찌를 줄 알았다.', block: '막을 줄 알았다.', retreat: '물러설 줄 알았다.' };
+
+  function start() {
+    M = new HT.Match({ eps: EPS, seed: seed++ });
+    answers = [];
+    show(null);
+    M.startRound();
+    lastSeen = 0;
+    draw();
+  }
+  function show(id) {
+    ['sStart', 'sRound', 'sEnd'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  }
+
+  function onSettle() {
+    var L = M.last, res = L.res;
+    $('bodyP').textContent = NAME[L.p];
+    $('bodyA').textContent = NAME[L.a];
+    if (res.a) shake($('bodyP'));
+    if (res.b) shake($('bodyA'));
+    var t;
+    if (L.p === 'none') t = '멈칫했다.';
+    else if (L.explored) t = '도깨비가 한 번 떠봤다.';
+    else if (L.read) t = '도깨비: ' + READ_LINE[L.p];
+    else if (L.observing) t = '도깨비가 지켜본다.';
+    else t = '';
+    var r = res.kind === 'trade' ? '서로 맞았다' : res.b ? '맞혔다' : res.a ? '맞았다' : res.kind === 'clash' ? '칼이 부딪혔다' : '';
+    $('cue').textContent = r;
+    $('line').textContent = t;
+  }
+
+  function onRoundEnd() {
+    var r = M.results[M.results.length - 1];
+    var title = r.winner === 'player' ? r.round + '판 이김' : r.winner === 'ai' ? r.round + '판 짐' : r.round + '판 비김';
+    if (M.phase === 'matchEnd') return onMatchEnd();
+    $('rTitle').textContent = title;
+    $('rCard').textContent = r.card ? '「' + r.card.text + '」' : '아직 뚜렷한 버릇을 못 훔쳤다';
+    $('rCount').textContent = r.card ? r.card.pct + '% · ' + r.card.n + '번 중 ' + r.card.k + '번' : '다음 판에 더 본다';
+    var s = r.stats;
+    $('rRead').textContent = s.aiReadable ? '도깨비가 네 수를 맞힌 합: ' + s.aiRead + ' / ' + s.aiReadable : '이번 판은 지켜보기만 했다';
+    show('sRound');
+  }
+  function onMatchEnd() {
+    var w = M.results.filter(function (r) { return r.winner === 'player'; }).length;
+    var l = M.results.filter(function (r) { return r.winner === 'ai'; }).length;
+    $('eTitle').textContent = '3판 끝 · ' + w + '승 ' + l + '패';
+    $('eCards').innerHTML = M.results.map(function (r) {
+      return '<div class="card" style="margin-bottom:8px"><div class="k">' + r.round + '판 · ' +
+        (r.winner === 'player' ? '이김' : r.winner === 'ai' ? '짐' : '비김') + '</div><div class="t">' +
+        (r.card ? '「' + r.card.text + '」 ' + r.card.pct + '%' : '버릇 못 훔침') + '</div></div>';
+    }).join('');
+    $('eThanks').textContent = '';
+    $('dbg').textContent = DEBUG ? JSON.stringify(record(), null, 1) : '';
+    show('sEnd');
+  }
+  function record() {
+    return { eps: EPS, answer: answers[answers.length - 1] || null, rounds: M.results.map(function (r) {
+      return { round: r.round, winner: r.winner, hp: r.hp, card: r.card && r.card.text, pct: r.card && r.card.pct,
+        read: r.stats.aiRead + '/' + r.stats.aiReadable, ex: r.stats.ex };
+    }), moves: M.hist.map(function (h) { return h.p[0] + h.o[0]; }).join(' ') };
+  }
+
+  function draw() {
+    if (!M) return;
+    pips($('hpP'), Math.max(0, M.hp.p)); pips($('hpA'), Math.max(0, M.hp.a));
+    $('timer').textContent = Math.ceil(M.timeLeft);
+    $('roundNo').textContent = M.round + ' / ' + M.rounds + '판';
+    var open = M.phase === 'window' && M.pMove === null;
+    pad.className = open ? 'open' : 'closed';
+    if (M.phase === 'cue') {
+      $('cue').textContent = '';
+      $('bodyP').textContent = ''; $('bodyA').textContent = '';
+    }
+    if (M.phase === 'window' && M.pMove === null) { $('cue').textContent = '합!'; }
+    var pr = M.model.predict(M.hist);
+    $('status').textContent = pr ? '읽는 중' : '관찰 중';
+  }
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (M && lastSeen < M.events.length) tick(); // 못 보여 준 판 끝이 남았으면 먼저
+    if (!M || M.phase === 'roundEnd' || M.phase === 'matchEnd') { prev = ts; return; }
+    if (!prev) prev = ts;
+    acc += Math.min(0.1, (ts - prev) / 1000); prev = ts;
+    while (acc >= DT) { M.step(DT); acc -= DT; tick(); if (M.phase === 'roundEnd' || M.phase === 'matchEnd') break; }
+    draw();
+  }
+  // 상태 바뀐 것을 화면에 한 번씩
+  function tick() {
+    var settles = M.events.length;
+    for (var i = lastSeen; i < settles; i++) {
+      var e = M.events[i];
+      if (e.type === 'settle') onSettle();
+      if (e.type === 'round_end') { onRoundEnd(); acc = 0; }
+    }
+    lastSeen = settles;
+  }
+
+  function play(m, el) {
+    if (!M || M.phase !== 'window') return;
+    if (M.input(m)) { tick(); draw(); if (el) { el.classList.add('down'); setTimeout(function () { el.classList.remove('down'); }, 90); } }
+  }
+  pad.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.btn'); if (!b) return;
+    e.preventDefault(); play(b.dataset.m, b);
+  });
+  var KEYS = { d: 'block', f: 'retreat', j: 'slash', k: 'thrust' };
+  addEventListener('keydown', function (e) {
+    var m = KEYS[e.key.toLowerCase()]; if (!m || e.repeat) return;
+    play(m, pad.querySelector('[data-m="' + m + '"]'));
+  });
+  $('go').addEventListener('click', start);
+  $('next').addEventListener('click', function () { show(null); lastSeen = M.events.length; M.nextRound(); acc = 0; draw(); });
+  $('again').addEventListener('click', start);
+  $('eAsk').addEventListener('click', function (e) {
+    var b = e.target.closest('.btn'); if (!b) return;
+    answers.push(b.dataset.a);
+    $('eThanks').textContent = '적어 뒀어요. 기록 복사로 보내 주세요.';
+    if (DEBUG) $('dbg').textContent = JSON.stringify(record(), null, 1);
+  });
+  $('copy').addEventListener('click', function () {
+    var txt = JSON.stringify(record());
+    var done = function () { $('eThanks').textContent = '기록을 복사했어요.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { $('dbg').textContent = txt; });
+    else $('dbg').textContent = txt;
+  });
+
+  pips($('hpP'), T.HP); pips($('hpA'), T.HP);
+  requestAnimationFrame(frame);
+  window.__ht = { get M() { return M; } }; // 자동 점검용
+})();
+</script>
+</body>
+</html>
